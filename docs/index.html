@@ -608,6 +608,54 @@ html[lang='en'] .history-problem { text-align: left; }
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
 
+.journey { position:relative; width:100%; gap:0; }
+.journey .outcome { border:0; min-height:44px; padding:3px 0; gap:7px; font-size:.86rem; color:var(--muted); }
+.journey #attempted, .journey #solved, .journey #understood { background:transparent; color:var(--muted); }
+.journey .outcome:is([data-done],[data-next]) > span:last-child { color:var(--accent); }
+.checkpoint { display:grid; place-items:center; width:26px; height:26px; border:1px solid var(--line); background:var(--quiet); border-radius:50%; font:760 .81rem var(--latin); }
+.outcome[data-done] .checkpoint { background:var(--aqua); color:var(--aqua-ink); border-color:var(--aqua-line); }
+.outcome[data-done] .checkpoint svg { color:#123c43; stroke-width:2.7; }
+.outcome[data-next] .checkpoint, .outcome:hover:not(:disabled) .checkpoint { background:var(--aqua-soft); color:var(--aqua-ink); border-color:var(--aqua-line); box-shadow:0 0 0 3px var(--quiet); }
+.connector { flex:1; height:2px; margin-inline:12px; border-radius:2px; background:var(--line); transition:background .25s ease; }
+[data-done]+.connector { background:var(--aqua); }
+.coach-row,.foot-row { display:flex; width:100%; gap:3px 12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.coach-row { font-size:.83rem; color:var(--muted); }
+.coach-link { background:transparent; color:var(--accent); text-decoration:underline; text-underline-offset:4px; font:inherit; font-weight:550; min-height:44px; padding:0; border:0; }
+.foot-row .feed-status { margin:0; }
+.foot-row .ghost { padding-inline:0; font-size:.81rem; }
+.week-day { background:none; border:0; padding:0; }
+.week-day:hover .day-tile { border-color:var(--accent); }
+.milestone { margin:1px 0 14px; }
+.milestone-head { display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap; }
+.milestone select { background:transparent; color:var(--accent); font-weight:560; border:none; min-height:40px; font-size:.84rem; cursor:pointer; }
+.milestone option { background:var(--paper); color:var(--ink); }
+.milestone p { font-size:.81rem; color:var(--muted); }
+#goal-dots { display:flex; gap:5px; }
+#goal-dots span { border:1px solid var(--aqua-line); border-radius:50%; width:12px; height:12px; }
+#goal-dots .filled { background:var(--aqua); }
+.choices { display:flex; flex-wrap:wrap; gap:6px; }
+.choices button { background:var(--quiet); color:var(--muted); border:1px solid var(--line); border-radius:9px; font-size:.8rem; padding:6px 9px; min-height:44px; }
+.choices button[aria-pressed=true] { background:var(--aqua-soft); border-color:var(--aqua-line); color:var(--aqua-ink); }
+#prompt { margin-block:14px; color:var(--accent); font-size:.95rem; }
+#idea { font:inherit; resize:vertical; padding:10px; width:100%; color:var(--ink); background:var(--paper); border:1px solid var(--control-line); border-radius:10px; }
+#day-list p { font-size:.9rem; color:var(--muted); overflow-wrap:anywhere; white-space:pre-wrap; }
+#day-list a { color:var(--accent); text-decoration:underline; text-underline-offset:4px; display:block; margin-block:10px 5px; font-weight:680; font-family:var(--latin); }
+#timer-live { font-family:var(--latin); font-weight:720; font-variant-numeric:tabular-nums; }
+.burst { width:7px; height:9px; background:var(--aqua); pointer-events:none; position:absolute; border-radius:2px; }
+.burst:nth-child(3n) { background:var(--accent); }
+.burst:nth-child(3n+1) { background:var(--attempt-line); border-radius:50%; }
+@media(max-width:560px) {
+  .journey .outcome { flex:1; flex-direction:column; gap:5px; font-size:.75rem; }
+  .connector { position:absolute; width:calc(33.333% - 36px); inset-inline-start:calc(16.667% + 18px); margin:0; top:15px; }
+  .connector:nth-of-type(2) { inset-inline-start:calc(50% + 18px); }
+  .coach-row { font-size:.79rem; margin-top:6px; }
+  .coach-row #cue { flex:1 1 160px; }
+  .milestone select { min-height:44px; }
+  #coach-dialog { padding:16px; }
+}
+
+body { isolation:isolate; }
+#aqua-flow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1; }
 
 /*
 Copyright 2018 The Readex Pro Project Authors (https://github.com/ThomasJockin/readexpro), with Reserved Font Name “RevReading Lexend”.
@@ -801,6 +849,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </style>
 </head>
 <body>
+  <canvas id="aqua-flow" aria-hidden="true"></canvas>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6m-3-15-4 18"/></symbol>
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-4 9 3 15-1v11c-6 4-10-3-15 1"/></symbol>
@@ -818,7 +867,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13.5A9 9 0 1 1 10.5 3 7.2 7.2 0 0 0 21 13.5Z"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2m10-10h-2M4 12H2m17.1-7.1-1.4 1.4M6.3 17.7l-1.4 1.4m14.2 0-1.4-1.4M6.3 6.3 4.9 4.9"/></symbol>
   </svg>
-  <a class="skip-link" href="#today">انتقلي إلى مسألة اليوم</a>
+  <a class="skip-link" href="#today">الانتقال إلى مسألة اليوم</a>
 
   <header class="site-header">
     <div class="header-content">
@@ -859,17 +908,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               <div class="tags" id="problem-tags"></div>
             </div>
             <div class="actions">
-              <a class="button primary" id="problem-link" target="_blank" rel="noopener noreferrer" hidden><svg aria-hidden="true"><use href="#i-code"/></svg> افتحي على <bdi translate="no">Codeforces</bdi></a>
-              <button type="button" class="button secondary" id="open-timer" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-clock"/></svg> مؤقّت <bdi id="timer-duration">25</bdi> د</button>
+              <a class="button primary" id="problem-link" target="_blank" rel="noopener noreferrer" hidden><svg aria-hidden="true"><use href="#i-code"/></svg> فتح على <bdi translate="no">Codeforces</bdi></a>
+              <button type="button" class="button secondary" id="open-timer" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-clock"/></svg><span id="timer-label">مؤقّت <bdi id="timer-duration">25</bdi> د</span><bdi id="timer-live" hidden></bdi></button>
             </div>
             <div class="question-footer">
-              <div class="outcomes" aria-label="سجّلي نتيجة المسألة">
-                <button type="button" class="outcome" id="attempted" aria-pressed="false" disabled>حاولت</button>
-                <button type="button" class="outcome" id="solved" aria-pressed="false" disabled><svg aria-hidden="true"><use href="#i-check"/></svg> حلّيتها</button>
+              <div class="outcomes journey" role="group" aria-label="خطوات الحل">
+                <button type="button" class="outcome" id="understood" aria-pressed="false"><span class="checkpoint">1</span><span data-english="Understood">فهمت المطلوب</span></button>
+                <span class="connector" aria-hidden="true"></span>
+                <button type="button" class="outcome" id="attempted" aria-pressed="false" disabled><span class="checkpoint">2</span><span data-english="Tried an idea">جرّبت فكرة</span></button>
+                <span class="connector" aria-hidden="true"></span>
+                <button type="button" class="outcome" id="solved" aria-pressed="false" disabled><span class="checkpoint">3</span><span data-english="Solved">حلّيتها</span></button>
               </div>
-              <button type="button" class="button ghost" id="easier" disabled><svg><use href="#i-swap"/></svg><span>مسألة أسهل</span></button>
+              <div class="coach-row">
+                <span id="cue" role="status"></span>
+                <button type="button" class="coach-link" id="coach" aria-haspopup="dialog"></button>
+              </div>
+              <div class="foot-row"><span class="feed-status" id="feed-status" role="status"></span>
+              <button type="button" class="button ghost" id="easier" disabled><svg aria-hidden="true"><use href="#i-swap"/></svg><span>مسألة أسهل</span></button></div>
             </div>
-            <span class="feed-status" id="feed-status" role="status">جارٍ الاتصال بـ <bdi>Codeforces</bdi></span>
             <span class="account-problem-state" id="account-problem-state" hidden></span>
           </div>
         </article>
@@ -882,6 +938,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <p class="progress-summary"><strong id="weekly-count" dir="ltr">0</strong> من 7 أيام تدريب</p>
           <div class="week" id="week" aria-label="نشاط آخر سبعة أيام"></div>
           <progress class="progress" id="weekly-progress" aria-label="أيام التدريب من أصل سبعة" value="0" max="7"></progress>
+          <div class="milestone">
+            <div class="milestone-head">
+              <select id="goal-choice"></select>
+              <div id="goal-dots" aria-hidden="true"></div>
+            </div>
+            <p id="goal-copy" role="status"></p>
+          </div>
           <div class="stats">
             <div><strong id="total-solved" dir="ltr">0</strong><span>مسائل محلولة</span></div>
             <div><strong id="total-attempted" dir="ltr">0</strong><span>محاولات قيد الحل</span></div>
@@ -910,7 +973,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <label for="account-input" id="account-label">اسم المستخدم أو رابط الحساب</label>
           <div class="account-entry">
             <input type="text" name="account" id="account-input" dir="auto" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="account-note account-status" required>
-            <button class="button primary" id="account-connect" type="submit">اربطي الحساب</button>
+            <button class="button primary" id="account-connect" type="submit">ربط الحساب</button>
           </div>
           <p class="account-note" id="account-note">بنقرأ تقدّمك العام من Codeforces بدون كلمة سر.</p>
         </form>
@@ -918,8 +981,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <div class="account-profile-bar">
             <a class="account-profile" id="account-profile" dir="ltr" target="_blank" rel="noopener noreferrer"></a>
             <div class="account-actions">
-              <button class="button secondary" id="account-sync" type="button"><svg aria-hidden="true"><use href="#i-refresh"/></svg> حدّثي التقدّم</button>
-              <button class="button ghost" id="account-disconnect" type="button">افصلي الحساب</button>
+              <button class="button secondary" id="account-sync" type="button"><svg aria-hidden="true"><use href="#i-refresh"/></svg> تحديث التقدّم</button>
+              <button class="button ghost" id="account-disconnect" type="button">فصل الحساب</button>
             </div>
           </div>
           <dl class="account-metrics">
@@ -940,13 +1003,33 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     <section class="section" id="history" aria-labelledby="history-heading">
       <div class="section-head"><div><h2 id="history-heading">سجل التدريب</h2></div></div>
-      <div class="panel history-panel" id="history-list"><p class="empty-history">بتظهر هون المسائل اللي سجلتِ محاولتها أو حلّها.</p></div>
-      <button class="button secondary history-more" id="history-more" type="button" aria-controls="history-list" hidden>اعرضي المزيد</button>
+      <div class="panel history-panel" id="history-list"><p class="empty-history">بتظهر هون المسائل اللي جرّبت حلّها.</p></div>
+      <button class="button secondary history-more" id="history-more" type="button" aria-controls="history-list" hidden>عرض المزيد</button>
     </section>
 
     <footer class="site-footer"><span>التقدّم محفوظ على هذا المتصفّح</span><span>المسائل والتقييمات من <a href="https://codeforces.com/problemset" target="_blank" rel="noopener noreferrer"><bdi>Codeforces</bdi></a></span></footer>
   </main>
 
+  <dialog class="dialog" id="coach-dialog" aria-labelledby="coach-title">
+    <div class="dialog-head"><h2 id="coach-title"></h2><button class="icon-button" type="button" data-close="coach-dialog" aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="choices" id="topics">
+      <button type="button" data-english="The statement">فهم السؤال</button>
+      <button type="button" data-english="An approach">فكرة الحل</button>
+      <button type="button" data-english="Testing">اختبار الكود</button>
+    </div>
+    <p id="prompt" aria-live="polite"></p>
+    <label for="idea" id="idea-label"></label>
+    <textarea dir="auto" rows="3" maxlength="800" id="idea"></textarea>
+    <p class="field-note" id="save-note" role="status"></p>
+    <div class="dialog-actions">
+      <button class="button primary" id="practice-five" type="button" data-english="Try for 5 minutes">تجربة ٥ دقائق</button>
+      <button class="button secondary" type="button" data-close="coach-dialog" data-english="Done">تمّ</button>
+    </div>
+  </dialog>
+  <dialog class="dialog" id="day-dialog" aria-labelledby="day-title">
+    <div class="dialog-head"><h2 id="day-title"></h2><button type="button" class="icon-button" data-close="day-dialog" aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div id="day-list"></div>
+  </dialog>
   <dialog class="dialog" id="settings-dialog" aria-labelledby="settings-heading">
     <form id="settings-form">
       <div class="dialog-head"><h2 id="settings-heading">إعدادات التدريب</h2><button class="icon-button" type="button" data-close="settings-dialog" aria-label="إغلاق الإعدادات"><svg><use href="#i-close"/></svg></button></div>
@@ -954,17 +1037,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <select name="base" id="base-rating"><option value="900">800–1000</option><option value="1000">900–1100</option><option value="1100">1000–1200</option><option value="1200">1100–1300</option><option value="1300">1200–1400</option></select>
       <label for="minutes">مدة الجلسة</label>
       <select name="minutes" id="minutes"><option value="10">10 دقائق</option><option value="15">15 دقيقة</option><option value="20">20 دقيقة</option><option value="25">25 دقيقة</option><option value="30">30 دقيقة</option></select>
-      <label for="event-date">موعد المسابقة إذا عرفتي اليوم</label>
+      <label for="event-date">موعد المسابقة إن كان اليوم محدّدًا</label>
       <input type="date" id="event-date" name="event" min="2027-04-01" max="2027-04-30" dir="ltr" aria-describedby="event-note">
-      <p class="field-note" id="event-note">اتركيه فارغًا إذا كان الموعد خلال أبريل فقط.</p>
-      <button class="button primary" type="submit">احفظي الإعدادات</button>
+      <p class="field-note" id="event-note">يمكن ترك التاريخ فارغًا لحين تحديد الموعد.</p>
+      <button class="button primary" type="submit">حفظ الإعدادات</button>
     </form>
   </dialog>
   <dialog class="dialog timer-dialog" id="timer-dialog" aria-labelledby="timer-heading">
     <div class="dialog-head"><h2 id="timer-heading">جلسة التركيز</h2><button class="icon-button" type="button" data-close="timer-dialog" aria-label="إغلاق المؤقّت"><svg><use href="#i-close"/></svg></button></div>
-    <p id="timer-note">جرّبي الفكرة، وبآخر الجلسة سجّلي وين وصلتي.</p>
+    <p id="timer-note">المؤقّت بيضل شغّال بعد إغلاق هالنافذة.</p>
     <div class="timer-display" id="timer-display" dir="ltr" role="timer" aria-label="الوقت المتبقي">25:00</div>
-    <div class="dialog-actions"><button class="button primary" id="timer-toggle" type="button"><svg><use href="#i-play"/></svg><span>ابدئي</span></button><button class="button secondary" id="timer-reset" type="button">إعادة الضبط</button></div>
+    <div class="dialog-actions"><button class="button primary" id="timer-toggle" type="button"><svg><use href="#i-play"/></svg><span>بدء</span></button><button class="button secondary" id="timer-reset" type="button">إعادة الضبط</button></div>
   </dialog>
   <div class="toast" id="toast" role="status" hidden></div>
 <script>
@@ -1795,6 +1878,115 @@ globalThis.PCPC_ARCHIVE = [
 <script>
 (() => {
   'use strict';
+  const canvas = document.getElementById('aqua-flow');
+  const context = canvas.getContext('2d');
+  if (!context) return;
+
+  const root = document.documentElement;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let width, height, dark, tint, line;
+  let frame = 0;
+  let elapsed = 0;
+  let previous = 0;
+
+  function drawRibbon(time, opposite) {
+    const narrow = width < 770;
+    const span = Math.min(width * (narrow ? .75 : .62), 960);
+    const depth = Math.min(height * (narrow ? .76 : .81), 940);
+    const phase = time * .33 + (opposite ? 2.2 : 0);
+    const sway = Math.sin(phase);
+    const swell = Math.cos(phase * .73);
+    const count = narrow ? 21 : 32;
+    context.save();
+    if (opposite) {
+      context.translate(width, height);
+      context.rotate(Math.PI);
+    }
+    context.scale(span, depth);
+    const ink = context.createLinearGradient(0, 0, 1, 0);
+    const edge = narrow ? .065 : Math.max(.06,(width - 1140) / (2 * span));
+    ink.addColorStop(0, line);
+    ink.addColorStop(Math.min(edge, .44), line);
+    ink.addColorStop(Math.min(edge + .085, .55), line + '40');
+    ink.addColorStop(.85, line + '9c');
+    ink.addColorStop(1, line + '00');
+    context.lineWidth = .95 / Math.sqrt(span * depth);
+    for (let i = 0; i < count; i++) {
+      const offset = i / (count - 1);
+      const crest = Math.sin(Math.PI * offset);
+      context.beginPath();
+      context.moveTo(-.11, .28 + offset * .69 + .09 * sway);
+      context.bezierCurveTo(.14 + .08 * swell, .14 + .57 * offset,
+        .21 + .16 * offset, .03 + .17 * sway + .11 * offset,
+        .42 + .06 * swell, .11 + .135 * offset + .085 * sway);
+      context.bezierCurveTo(.68, .18 + .26 * offset + .09 * sway,
+        .77 + .1 * swell, -.07 + .35 * offset, 1.07 + .25 * offset, -.1);
+      context.strokeStyle = ink;
+      context.globalAlpha = (.035 + .185 * crest * crest) * (dark ? .78 : 1);
+      context.stroke();
+    }
+    context.restore();
+  }
+
+  function paint() {
+    context.clearRect(0, 0, width, height);
+    context.globalAlpha = 1;
+    context.fillStyle = tint;
+    context.fillRect(0, 0, width, height);
+    drawRibbon(elapsed, false);
+    drawRibbon(elapsed, true);
+  }
+
+  function resize() {
+    width = innerWidth;
+    height = innerHeight;
+    const density = Math.min(devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(width * density);
+    canvas.height = Math.round(height * density);
+    context.setTransform(density, 0, 0, density, 0, 0);
+    dark = root.dataset.theme === 'dark';
+    const styles = getComputedStyle(root);
+    line = styles.getPropertyValue(dark ? '--aqua' : '--focus').trim();
+    const aqua = styles.getPropertyValue('--aqua').trim();
+    tint = context.createLinearGradient(0, 0, width, height);
+    tint.addColorStop(0, aqua + (dark ? '29' : '50'));
+    tint.addColorStop(.42, aqua + '00');
+    tint.addColorStop(.58, aqua + '00');
+    tint.addColorStop(1, aqua + (dark ? '30' : '58'));
+    paint();
+  }
+
+  function tick(now) {
+    if (!previous) previous = now;
+    const delta = now - previous;
+    if (delta >= 1000 / 30 - .5) {
+      elapsed += Math.min(100, delta) / 1000;
+      previous = now;
+      paint();
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function update() {
+    cancelAnimationFrame(frame);
+    previous = 0;
+    if (!motion.matches && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+
+  motion.addEventListener('change', update);
+  document.addEventListener('visibilitychange', update);
+  window.addEventListener('resize', resize);
+  new MutationObserver(resize).observe(root, {
+    attributes: true, attributeFilter: ['data-theme']
+  });
+  resize();
+  update();
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
 
   const model = globalThis.PCPC_MODEL;
   const archive = globalThis.PCPC_ARCHIVE;
@@ -1839,7 +2031,7 @@ globalThis.PCPC_ARCHIVE = [
   let liveIds = new Set();
   let loading = false;
   let toastTimeout;
-  let timer = { remaining: state.minutes * 60_000, deadline: 0 };
+  let timer = state.clock?.day === today ? { ...state.clock } : { remaining: state.minutes * 60_000, deadline: 0 };
   const languageToggle = element('language-toggle');
   const localized = (ar, en) => state.language === 'en' ? en : ar;
   const statusText = status => localized(...statusLabels[status]);
@@ -1860,9 +2052,7 @@ globalThis.PCPC_ARCHIVE = [
     ['.nav-link[href="#history"]', 'History'],
     ['#daily-heading', 'Today’s problem'],
     ['#problem-link', 'Open on'],
-    ['#open-timer', 'Timer', 'min'],
-    ['#attempted', 'Attempted'],
-    ['#solved', 'Solved'],
+    ['#timer-label', 'Timer', 'min'],
     ['#easier span', 'Easier problem'],
     ['#progress-heading', 'Your progress'],
     ['.week-label', 'Last 7 days'],
@@ -1912,11 +2102,13 @@ globalThis.PCPC_ARCHIVE = [
     ['.navigation', 'aria-label', 'Training sections'],
     ['#theme-toggle', 'aria-label', 'Dark mode'],
     ['#open-settings', 'aria-label', 'Training settings and PCPC date'],
-    ['.outcomes', 'aria-label', 'Record your result'],
+    ['.outcomes', 'aria-label', 'Solution steps'],
     ['#week', 'aria-label', 'Activity over the last seven days'],
     ['#weekly-progress', 'aria-label', 'Practice days out of seven'],
     ['[data-close="settings-dialog"]', 'aria-label', 'Close settings'],
     ['[data-close="timer-dialog"]', 'aria-label', 'Close timer'],
+    ['[data-close="coach-dialog"]', 'aria-label', 'Close'],
+    ['[data-close="day-dialog"]', 'aria-label', 'Close'],
     ['#timer-display', 'aria-label', 'Time remaining'],
     ['meta[name="description"]', 'content', 'One Codeforces problem a day on the road to PCPC in April 2027.'],
   ].map(([selector, attribute, en]) => {
@@ -1955,6 +2147,9 @@ globalThis.PCPC_ARCHIVE = [
       language: saved.language === 'en' ? 'en' : 'ar',
       assignments: saved.assignments ?? {},
       results: saved.results ?? {},
+      work: saved.work ?? {},
+      clock: saved.clock,
+      target: [2,3,4,5,6,7].includes(saved.target) ? saved.target : 3,
       replaced: saved.replaced ?? [],
     };
   }
@@ -2047,6 +2242,197 @@ globalThis.PCPC_ARCHIVE = [
     return true;
   }
 
+  const steps = ['understood', 'attempted', 'solved'].map(element);
+  const topics = [...element('topics').children];
+  let activeTopic = 0;
+  let openKey = '';
+  let doneReview = false;
+
+  function currentKey() {
+    const assignment = state.assignments[today];
+    return assignment ? recordKey(assignment.problem) : '';
+  }
+
+  function progressForProblem() {
+    const key = currentKey();
+    if ([state.results[key], importedById.get(key)].some(item => item?.status === 'solved')) return 3;
+    if (state.results[key] || importedById.get(key)) return 2;
+    return state.work[key]?.understood ? 1 : 0;
+  }
+
+  function renderJourney() {
+    const key = currentKey();
+    const stage = progressForProblem();
+    const work = state.work[key];
+    steps.forEach((button, index) => {
+      const complete = stage > index;
+      button.toggleAttribute('data-done', complete);
+      button.toggleAttribute('data-next', stage === index);
+      button.setAttribute('aria-pressed', String(complete));
+      const dot = button.querySelector('.checkpoint');
+      dot.setAttribute('aria-hidden','true');
+      dot.replaceChildren(complete ? icon('check') : String(index + 1));
+    });
+    steps[0].disabled = !key || stage >= 2;
+    if (stage === 3) steps[1].disabled = true;
+    element('coach').disabled = !key;
+    element('coach').textContent = work?.idea?.trim() ? localized('ملاحظتي', 'My note')
+      : stage === 3 ? localized('تدوين الفكرة', 'Save the idea')
+      : localized('بحاجة لمساعدة؟', 'Need a nudge?');
+    const cues = [
+      localized('شو النتيجة المطلوبة في أول مثال؟', 'Start small. What output does the example ask for?'),
+      localized('هيك وضح المطلوب. شو أبسط فكرة ممكن تنجح؟', 'You know the goal. What’s the simplest approach?'),
+      localized('محاولتك انحسبت! شو أصغر حالة بتختبر الفكرة؟', 'Attempt recorded! What’s the smallest test for your idea?'),
+      localized('اكتمل تحدّي اليوم! شو الفكرة اللي فرقت معك؟', 'Daily challenge complete! What made it click?')
+    ];
+    element('cue').textContent = key ? cues[stage] : '';
+    if (element('coach-dialog').open && openKey !== key) element('coach-dialog').close();
+  }
+
+  function celebrate(index) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const dot = steps[index].querySelector('.checkpoint');
+    dot.animate([{transform:'scale(.78)'},{transform:'scale(1.24)'},{transform:'scale(1)'}], {duration:370});
+    if (index !== 2) return;
+    const bounds = dot.getBoundingClientRect();
+    const container = dot.closest('.journey');
+    const area = container.getBoundingClientRect();
+    for (let i = 0; i < 22; i++) {
+      const piece = make('span', 'burst');
+      piece.setAttribute('aria-hidden', 'true');
+      piece.style.left = (bounds.left - area.left + 10) + 'px';
+      piece.style.top = (bounds.top - area.top + 9) + 'px';
+      container.append(piece);
+      const direction = state.language === 'en' ? -1 : 1;
+      const x = direction * (Math.random() * Math.min(area.width * .55, 170) - 16);
+      const y = -40 - Math.random() * 70;
+      const animation = piece.animate([
+        {transform:'translate(0,0) scale(.6)', opacity:1},
+        {transform:'translate(' + x * .6 + 'px,' + y + 'px) rotate(150deg)', opacity:1, offset:.45},
+        {transform:'translate(' + x + 'px,12px) rotate(375deg)', opacity:0}
+      ],{duration:740 + 320 * Math.random(), easing:'ease-out'});
+      animation.onfinish = () => piece.remove();
+    }
+  }
+
+  element('understood').addEventListener('click', () => {
+    const key = currentKey();
+    if (!key || progressForProblem() > 1) return;
+    const work = state.work[key] ??= {};
+    work.understood = !work.understood;
+    state.assignments[today].started = true;
+    saveState();
+    renderJourney();
+    if (work.understood) celebrate(0);
+  });
+
+  function selectTopic(index) {
+    activeTopic = index;
+    topics.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    const tags = state.assignments[today].problem.tags || [];
+    let idea = localized('لو حجم المدخلات ٣ بس، كيف ممكن نجرّب كل الاحتمالات؟ أي خطوة عم تتكرّر؟', 'With just three items, how would you try every possibility? Which work repeats?');
+    if (tags.includes('strings')) idea = localized('شو بيتغيّر لو بدّلنا حرف واحد في المثال؟ وشو بيضل ثابت؟', 'Change just one character in the example. What changes and what stays the same?');
+    else if (tags.includes('graphs') || tags.includes('trees')) idea = localized('كيف بيطلع الرسم مع ثلاث عقد؟ شو المعلومات اللي لازم تنتقل من عقدة للثانية؟', 'Sketch three nodes. What information needs to pass between neighbors?');
+    else if (tags.includes('dp')) idea = localized('شو أصغر حالة جوابها معروف؟ كيف بتفيدنا بالحالة اللي بعدها؟', 'Which small case has an obvious answer? How does it help with the next case?');
+    const prompts = [
+      localized('خلّينا نغطّي ناتج المثال ونحسبه بإيدنا. أي جملة في السؤال بتفسّر النتيجة؟', 'Cover the sample output and work it out by hand. Which sentence explains the result?'),
+      idea,
+      localized('شو أصغر مُدخل مسموح؟ قبل التشغيل، شو الناتج المتوقع؟ وين أول اختلاف عن الكود؟', 'Predict the answer for the smallest valid input. Where does the code first differ?')
+    ];
+    element('prompt').textContent = doneReview
+      ? localized('لو رجعت لنفس النمط بعد أسبوع، شو أول إشارة رح تذكّرك بطريقة الحل؟', 'What clue would help you spot this pattern next week?')
+      : prompts[index];
+  }
+
+  topics.forEach((button,index) => button.addEventListener('click', () => selectTopic(index)));
+  element('coach').addEventListener('click', () => {
+    openKey = currentKey();
+    state.assignments[today].started = true;
+    saveState();
+    const work = state.work[openKey];
+    const stage = progressForProblem();
+    doneReview = stage === 3;
+    element('coach-title').textContent = doneReview ? localized('فكرة من حلّ اليوم', 'Today’s takeaway') : localized('وين الصعوبة؟', 'Where are you stuck?');
+    element('topics').hidden = doneReview;
+    element('practice-five').hidden = doneReview || !!timer.deadline;
+    element('idea-label').textContent = doneReview ? localized('الفكرة اللي بدي أتذكّرها', 'What I want to remember') : localized('من وين أكمّل؟', 'Where to pick up next');
+    element('idea').value = work?.idea || '';
+    element('save-note').textContent = localized('الملاحظة بتنحفظ تلقائيًا مع المسألة على هالمتصفّح.', 'Your note saves automatically with this problem in this browser.');
+    selectTopic(work?.topic ?? Math.min(stage,2));
+    element('coach-dialog').showModal();
+  });
+  element('idea').addEventListener('input', event => {
+    const work = state.work[openKey] ??= {};
+    work.idea = event.target.value;
+    work.topic = activeTopic;
+    state.assignments[today].started = true;
+    saveState();
+    element('save-note').textContent = storageError ? localized('الحفظ متاح لهالجلسة فقط.', 'Saved for this session only.') : localized('انحفظت الملاحظة.', 'Note saved.');
+    renderJourney();
+  });
+
+  element('practice-five').addEventListener('click', () => {
+    element('coach-dialog').close();
+    timer = {remaining:300000, deadline:Date.now() + 300000};
+    state.assignments[today].started = true;
+    persistClock();
+    updateTimer();
+    element('timer-dialog').showModal();
+  });
+
+  function persistClock() {
+    state.clock = { ...timer, day:today };
+    saveState();
+  }
+
+  function renderTarget(count) {
+    const target = state.target;
+    const selector = element('goal-choice');
+    selector.setAttribute('aria-label',localized('هدف التدريب خلال آخر سبعة أيام','Practice goal for the last seven days'));
+    selector.replaceChildren(...[2,3,4,5,6,7].map(days => {
+      const label = days === 2 ? 'هدفي يومين' : 'هدفي ' + days + ' أيام';
+      return new Option(localized(label, 'Goal of ' + days + ' days'), days, false, days === target);
+    }));
+    element('goal-dots').replaceChildren(...Array.from({length:target}, (_,i) => make('span', i < count ? 'filled' : '')));
+    const missing = target - count;
+    const text = missing <= 0 ? localized('وصلت لهدفك! كل يوم إضافي إنجاز جديد.', 'Goal reached! Every extra day is a bonus.')
+      : count === 0 ? localized('أول محاولة اليوم بتحسب يوم تدريب كامل.', 'Your first attempt counts as a day of practice.')
+      : missing === 1 ? localized('باقي يوم تدريب واحد على هدفك.', 'One more practice day to reach your goal.')
+      : localized(missing === 2 ? 'باقي يومين تدريب على هدفك.' : 'باقي ' + missing + ' أيام تدريب على هدفك.', missing + ' more practice days to reach your goal.');
+    element('goal-copy').textContent = text;
+  }
+  element('goal-choice').addEventListener('change', event => {
+    state.target = Number(event.target.value);
+    saveState();
+    renderTarget(element('weekly-progress').value);
+  });
+
+  function dayDetails(day, status) {
+    element('day-title').textContent = dayDescription(day);
+    const list = element('day-list');
+    list.replaceChildren();
+    const seen = new Set();
+    const add = (problem, result) => {
+      const key = recordKey(problem);
+      if (seen.has(key)) return;
+      seen.add(key);
+      const link = make('a','',problem.name);
+      link.href = linkFor(problem);
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.dir = 'auto';
+      list.append(link, make('p','',result ? statusText(result) : localized('بلا نتيجة مسجّلة','No result recorded')));
+      if (state.work[key]?.idea) list.append(make('p','',state.work[key].idea));
+    };
+    for (const item of trainingResults()) {
+      if (item.day === day || item.acceptedDay === day) add(item.problem, item.status === 'solved' && item.acceptedDay && item.acceptedDay > day ? 'attempted' : item.status);
+    }
+    const daily = state.assignments[day]?.problem;
+    if (daily) add(daily);
+    if (!seen.size) list.append(make('p','',status ? statusText(status) : localized('ما في تدريب مسجّل بهاليوم.','No practice recorded for this day.')));
+    element('day-dialog').showModal();
+  }
+
   function renderQuestion() {
     const assignment = state.assignments[today];
     const problem = assignment?.problem;
@@ -2106,10 +2492,11 @@ globalThis.PCPC_ARCHIVE = [
     element('feed-status').textContent = problem
       ? `${notes[assignment.source] || notes.archive}${assignment.easier ? localized(' · خيار أسهل', ' · Easier option') : ''}`
       : loading ? localized('جارٍ جلب مسائل Codeforces', 'Checking Codeforces')
-        : localized('افتحي الموقع لاحقًا لتحديث المسائل', 'Open the site again later to refresh the problems');
+        : localized('تحديث المسائل متاح لاحقًا', 'Open the site again later to refresh the problems');
   }
 
   function renderProgress() {
+    renderJourney();
     const byDay = new Map(Object.entries(accountSnapshot?.days ?? {}));
     const results = trainingResults();
     for (const result of Object.values(state.results)) {
@@ -2118,12 +2505,16 @@ globalThis.PCPC_ARCHIVE = [
     const dayNames = localized(['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
     const days = Array.from({ length: 7 }, (_, index) => model.addDays(today, index - 6));
     const tiles = days.map(day => {
-      const tile = make('div', 'week-day');
+      const tile = make('button', 'week-day');
       const status = byDay.get(day);
       const when = new Date(day);
       if (status) tile.dataset.outcome = status;
       if (day === today) tile.setAttribute('aria-current', 'date');
       tile.title = status ? `${dayDescription(day)}${localized('، ', ', ')}${statusText(status)}` : dayDescription(day);
+      tile.type = 'button';
+      tile.setAttribute('aria-label',tile.title);
+      tile.setAttribute('aria-haspopup','dialog');
+      tile.addEventListener('click', () => dayDetails(day,status));
       const label = make('span', '', day === today ? localized('اليوم', 'Today') : dayNames[when.getUTCDay()]);
       const number = make('div', 'day-tile', status === 'solved' ? null : when.getUTCDate());
       if (status === 'solved') number.append(icon('check'));
@@ -2134,6 +2525,7 @@ globalThis.PCPC_ARCHIVE = [
     const count = days.filter(day => byDay.has(day)).length;
     element('weekly-count').textContent = count;
     element('weekly-progress').value = count;
+    renderTarget(count);
     const solvedCount = results.filter(result => result.status === 'solved').length;
     element('total-solved').textContent = solvedCount;
     element('total-attempted').textContent = results.length - solvedCount;
@@ -2186,7 +2578,7 @@ globalThis.PCPC_ARCHIVE = [
       row.append(title, date, make('span', 'history-status', statusText(result.status)));
       return row;
     });
-    const empty = localized('بتظهر هون المسائل اللي سجلتِ محاولتها أو حلّها.', 'Record an attempt or a solve to add it to your history.');
+    const empty = localized('بتظهر هون المسائل اللي جرّبت حلّها.', 'Record an attempt or a solve to add it to your history.');
     element('history-list').replaceChildren(...(rows.length ? rows : [make('p', 'empty-history', empty)]));
     element('history-more').hidden = results.length <= visibleHistory;
   }
@@ -2225,7 +2617,7 @@ globalThis.PCPC_ARCHIVE = [
     const connected = Boolean(accountSnapshot);
     const shortcut = element('account-shortcut');
     const shortcutLabel = [...shortcut.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
-    const shortcutText = connected ? localized('تقدّم حساب Codeforces', 'Codeforces progress') : localized('اربطي حساب Codeforces', 'Connect Codeforces');
+    const shortcutText = connected ? localized('تقدّم حساب Codeforces', 'Codeforces progress') : localized('ربط حساب Codeforces', 'Connect Codeforces');
     if (shortcutLabel) shortcutLabel.textContent = ` ${shortcutText}`;
     element('account-form').hidden = connected;
     element('account-summary').hidden = !connected;
@@ -2258,16 +2650,16 @@ globalThis.PCPC_ARCHIVE = [
     if (checking) status = syncProgress
       ? localized(`جارٍ تحليل الحساب… قرأنا ${syncProgress} إرسال`, `Analyzing the account… ${syncProgress} submissions read`)
       : localized('جارٍ قراءة الحساب وإرسالاته العامة…', 'Reading the public profile and submissions…');
-    if (accountPhase === 'invalid') status = localized('اكتبي اسم حساب Codeforces أو رابط صفحته العامة.', 'Enter a Codeforces handle or its public profile link.');
-    if (accountPhase === 'not-found') status = localized('ما لقينا هذا الحساب. تأكدي من الاسم أو الرابط وجرّبي مرة ثانية.', 'Account not found. Check the handle or profile link and try again.');
+    if (accountPhase === 'invalid') status = localized('المطلوب اسم حساب Codeforces أو رابط صفحته العامة.', 'Enter a Codeforces handle or its public profile link.');
+    if (accountPhase === 'not-found') status = localized('ما لقينا هذا الحساب. قد يكون الخطأ في الاسم أو الرابط.', 'Account not found. Check the handle or profile link and try again.');
     if (accountPhase === 'storage') status = localized('ما في مساحة كافية لحفظ تقدّم الحساب في هذا المتصفّح.', 'This browser has insufficient space to save the account progress.');
     if (accountPhase === 'timeout') status = connected
       ? localized('Codeforces تأخّر بإرسال البيانات. معروض آخر تقدّم محفوظ.', 'Codeforces took too long to respond. Showing the last saved progress.')
-      : localized('Codeforces تأخّر بإرسال البيانات. جرّبي الربط مرة ثانية بعد شوي.', 'Codeforces took too long to respond. Try connecting again shortly.');
-    if (accountPhase === 'rate-limited') status = localized('Codeforces حدّ عدد الطلبات مؤقتًا. جرّبي مرة ثانية بعد شوي.', 'Codeforces is temporarily limiting requests. Try again shortly.');
+      : localized('Codeforces تأخّر بإرسال البيانات. الربط متاح للمحاولة مجددًا بعد شوي.', 'Codeforces took too long to respond. Try connecting again shortly.');
+    if (accountPhase === 'rate-limited') status = localized('Codeforces حدّ عدد الطلبات مؤقتًا. المحاولة متاحة بعد شوي.', 'Codeforces is temporarily limiting requests. Try again shortly.');
     if (accountPhase === 'error') status = connected
       ? localized('تعذّر تحديث الحساب. معروض التقدّم من آخر مزامنة ناجحة.', 'Could not refresh the account. Showing the last successful sync.')
-      : localized('تعذّر الاتصال بـ Codeforces. جرّبي الربط مرة ثانية بعد شوي.', 'Could not reach Codeforces. Try connecting again shortly.');
+      : localized('تعذّر الاتصال بـ Codeforces. الربط متاح للمحاولة مجددًا بعد شوي.', 'Could not reach Codeforces. Try connecting again shortly.');
     const statusNode = element('account-status');
     statusNode.textContent = status;
   }
@@ -2342,16 +2734,26 @@ globalThis.PCPC_ARCHIVE = [
     if (importedById.get(recordKey(problem))?.status === 'solved') return;
     assignment.started = true;
     const key = model.getProblemId(problem);
-    if (state.results[key]?.status === status) {
-      delete state.results[key];
+    const removing = state.results[key]?.status === status;
+    const work = state.work[key] ??= {};
+    if (status === 'attempted' && !removing) work.understood = true;
+    if (removing) {
+      const previous = state.results[key].previous;
+      if (previous) state.results[key] = previous;
+      else delete state.results[key];
       announce(localized('تم إلغاء تسجيل النتيجة.', 'Result removed.'));
     } else {
-      state.results[key] = { problem, status, day: today, updatedAt: Date.now() };
-      announce(status === 'solved' ? localized('تسجّل الحل، يعطيكِ العافية!', 'Solution recorded.')
+      const previous = state.results[key];
+      state.results[key] = { problem, status, day: today, updatedAt: Date.now(), previous };
+      announce(status === 'solved' ? localized('تسجّل الحل، يعطيك العافية!', 'Solution recorded.')
         : localized('تسجّلت محاولتك لليوم.', 'Attempt recorded.'));
     }
     saveState();
     render();
+    if (!removing) {
+      celebrate(status === 'solved' ? 2 : 1);
+      if (status === 'solved') resetTimer();
+    }
     if (storageError) announce(localized('تعذّر حفظ التقدّم بعد إغلاق المتصفّح.', 'Progress could not be saved beyond this session.'));
   }
 
@@ -2378,8 +2780,12 @@ globalThis.PCPC_ARCHIVE = [
   async function dailyCheck() {
     if (loading) return;
     const next = model.dayKey();
-    if (today !== next) feed = 'archive';
-    today = next;
+    if (today !== next) {
+      feed = 'archive';
+      today = next;
+      resetTimer();
+    }
+    if (!state.assignments[today]) assign(today);
     loading = true;
     render();
 
@@ -2420,21 +2826,27 @@ globalThis.PCPC_ARCHIVE = [
   function updateTimer() {
     if (timer.deadline && timer.deadline <= Date.now()) {
       timer = { remaining: 0, deadline: 0 };
-      announce(localized('خلص وقت الجلسة. سجّلي وين وصلتي.', 'Time’s up. Record how the session went.'));
+      persistClock();
+      announce(localized('خلص وقت الجلسة. وين وصلت؟', 'Time’s up. Record how the session went.'));
     }
     const seconds = Math.ceil((timer.deadline ? timer.deadline - Date.now() : timer.remaining) / 1000);
     const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
     element('timer-display').textContent = `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
+    const showClock = timer.deadline || timer.remaining !== state.minutes * 60000;
+    element('timer-live').hidden = !showClock;
+    element('timer-live').textContent = element('timer-display').textContent;
+    element('timer-label').hidden = Boolean(showClock);
     const toggle = element('timer-toggle');
-    toggle.querySelector('span').textContent = timer.deadline ? localized('أوقفي مؤقتًا', 'Pause') : localized('ابدئي', 'Start');
+    toggle.querySelector('span').textContent = timer.deadline ? localized('إيقاف مؤقت', 'Pause') : localized('بدء', 'Start');
     toggle.querySelector('use').setAttribute('href', timer.deadline ? '#i-pause' : '#i-play');
-    const note = seconds > 0 ? localized('جرّبي الفكرة، وبآخر الجلسة سجّلي وين وصلتي.', 'Try an approach, then record how the session went.')
-      : localized('خلص وقت الجلسة. سجّلي وين وصلتي.', 'Time’s up. Record how the session went.');
+    const note = seconds > 0 ? localized('المؤقّت بيضل شغّال بعد إغلاق هالنافذة.', 'Try an approach, then record how the session went.')
+      : localized('خلص وقت الجلسة. وين وصلت؟', 'Time’s up. Record how the session went.');
     if (element('timer-note').textContent !== note) element('timer-note').textContent = note;
   }
 
   function resetTimer() {
     timer = { remaining: state.minutes * 60_000, deadline: 0 };
+    persistClock();
     updateTimer();
   }
 
@@ -2448,7 +2860,8 @@ globalThis.PCPC_ARCHIVE = [
   });
   element('easier').addEventListener('click', () => {
     if (assign(today, true)) {
-      renderQuestion();
+      resetTimer();
+      render();
       element('problem-link').focus();
       announce(localized('تم اختيار مسألة أسهل.', 'An easier problem is ready.'));
     } else {
@@ -2493,6 +2906,8 @@ globalThis.PCPC_ARCHIVE = [
       if (!timer.remaining) resetTimer();
       timer.deadline = Date.now() + timer.remaining;
     }
+    if (state.assignments[today]) state.assignments[today].started = true;
+    persistClock();
     updateTimer();
   });
   element('timer-reset').addEventListener('click', resetTimer);
@@ -2561,7 +2976,12 @@ globalThis.PCPC_ARCHIVE = [
     const durationChanged = saved.minutes !== state.minutes;
     const languageChanged = saved.language !== state.language;
     Object.assign(state, saved);
-    if (durationChanged && !timer.deadline) resetTimer();
+    if (saved.clock?.day === today) {
+      timer = { ...saved.clock };
+      updateTimer();
+    } else if (durationChanged && !timer.deadline) {
+      resetTimer();
+    }
     if (languageChanged) renderLanguage();
     render();
   });

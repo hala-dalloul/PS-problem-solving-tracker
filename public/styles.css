@@ -598,3 +598,51 @@ html[lang='en'] .history-problem { text-align: left; }
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
 
+.journey { position:relative; width:100%; gap:0; }
+.journey .outcome { border:0; min-height:44px; padding:3px 0; gap:7px; font-size:.86rem; color:var(--muted); }
+.journey #attempted, .journey #solved, .journey #understood { background:transparent; color:var(--muted); }
+.journey .outcome:is([data-done],[data-next]) > span:last-child { color:var(--accent); }
+.checkpoint { display:grid; place-items:center; width:26px; height:26px; border:1px solid var(--line); background:var(--quiet); border-radius:50%; font:760 .81rem var(--latin); }
+.outcome[data-done] .checkpoint { background:var(--aqua); color:var(--aqua-ink); border-color:var(--aqua-line); }
+.outcome[data-done] .checkpoint svg { color:#123c43; stroke-width:2.7; }
+.outcome[data-next] .checkpoint, .outcome:hover:not(:disabled) .checkpoint { background:var(--aqua-soft); color:var(--aqua-ink); border-color:var(--aqua-line); box-shadow:0 0 0 3px var(--quiet); }
+.connector { flex:1; height:2px; margin-inline:12px; border-radius:2px; background:var(--line); transition:background .25s ease; }
+[data-done]+.connector { background:var(--aqua); }
+.coach-row,.foot-row { display:flex; width:100%; gap:3px 12px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.coach-row { font-size:.83rem; color:var(--muted); }
+.coach-link { background:transparent; color:var(--accent); text-decoration:underline; text-underline-offset:4px; font:inherit; font-weight:550; min-height:44px; padding:0; border:0; }
+.foot-row .feed-status { margin:0; }
+.foot-row .ghost { padding-inline:0; font-size:.81rem; }
+.week-day { background:none; border:0; padding:0; }
+.week-day:hover .day-tile { border-color:var(--accent); }
+.milestone { margin:1px 0 14px; }
+.milestone-head { display:flex; align-items:center; justify-content:space-between; gap:4px; flex-wrap:wrap; }
+.milestone select { background:transparent; color:var(--accent); font-weight:560; border:none; min-height:40px; font-size:.84rem; cursor:pointer; }
+.milestone option { background:var(--paper); color:var(--ink); }
+.milestone p { font-size:.81rem; color:var(--muted); }
+#goal-dots { display:flex; gap:5px; }
+#goal-dots span { border:1px solid var(--aqua-line); border-radius:50%; width:12px; height:12px; }
+#goal-dots .filled { background:var(--aqua); }
+.choices { display:flex; flex-wrap:wrap; gap:6px; }
+.choices button { background:var(--quiet); color:var(--muted); border:1px solid var(--line); border-radius:9px; font-size:.8rem; padding:6px 9px; min-height:44px; }
+.choices button[aria-pressed=true] { background:var(--aqua-soft); border-color:var(--aqua-line); color:var(--aqua-ink); }
+#prompt { margin-block:14px; color:var(--accent); font-size:.95rem; }
+#idea { font:inherit; resize:vertical; padding:10px; width:100%; color:var(--ink); background:var(--paper); border:1px solid var(--control-line); border-radius:10px; }
+#day-list p { font-size:.9rem; color:var(--muted); overflow-wrap:anywhere; white-space:pre-wrap; }
+#day-list a { color:var(--accent); text-decoration:underline; text-underline-offset:4px; display:block; margin-block:10px 5px; font-weight:680; font-family:var(--latin); }
+#timer-live { font-family:var(--latin); font-weight:720; font-variant-numeric:tabular-nums; }
+.burst { width:7px; height:9px; background:var(--aqua); pointer-events:none; position:absolute; border-radius:2px; }
+.burst:nth-child(3n) { background:var(--accent); }
+.burst:nth-child(3n+1) { background:var(--attempt-line); border-radius:50%; }
+@media(max-width:560px) {
+  .journey .outcome { flex:1; flex-direction:column; gap:5px; font-size:.75rem; }
+  .connector { position:absolute; width:calc(33.333% - 36px); inset-inline-start:calc(16.667% + 18px); margin:0; top:15px; }
+  .connector:nth-of-type(2) { inset-inline-start:calc(50% + 18px); }
+  .coach-row { font-size:.79rem; margin-top:6px; }
+  .coach-row #cue { flex:1 1 160px; }
+  .milestone select { min-height:44px; }
+  #coach-dialog { padding:16px; }
+}
+
+body { isolation:isolate; }
+#aqua-flow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1; }

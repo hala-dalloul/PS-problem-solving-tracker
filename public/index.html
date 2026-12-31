@@ -13,9 +13,11 @@
   <script defer src="live.js"></script>
   <script defer src="account.js"></script>
   <script defer src="theme.js"></script>
+  <script defer src="motion.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
+  <canvas id="aqua-flow" aria-hidden="true"></canvas>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6m-3-15-4 18"/></symbol>
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c5-4 9 3 15-1v11c-6 4-10-3-15 1"/></symbol>
@@ -33,7 +35,7 @@
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 13.5A9 9 0 1 1 10.5 3 7.2 7.2 0 0 0 21 13.5Z"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2m10-10h-2M4 12H2m17.1-7.1-1.4 1.4M6.3 17.7l-1.4 1.4m14.2 0-1.4-1.4M6.3 6.3 4.9 4.9"/></symbol>
   </svg>
-  <a class="skip-link" href="#today">انتقلي إلى مسألة اليوم</a>
+  <a class="skip-link" href="#today">الانتقال إلى مسألة اليوم</a>
 
   <header class="site-header">
     <div class="header-content">
@@ -74,17 +76,24 @@
               <div class="tags" id="problem-tags"></div>
             </div>
             <div class="actions">
-              <a class="button primary" id="problem-link" target="_blank" rel="noopener noreferrer" hidden><svg aria-hidden="true"><use href="#i-code"/></svg> افتحي على <bdi translate="no">Codeforces</bdi></a>
-              <button type="button" class="button secondary" id="open-timer" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-clock"/></svg> مؤقّت <bdi id="timer-duration">25</bdi> د</button>
+              <a class="button primary" id="problem-link" target="_blank" rel="noopener noreferrer" hidden><svg aria-hidden="true"><use href="#i-code"/></svg> فتح على <bdi translate="no">Codeforces</bdi></a>
+              <button type="button" class="button secondary" id="open-timer" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-clock"/></svg><span id="timer-label">مؤقّت <bdi id="timer-duration">25</bdi> د</span><bdi id="timer-live" hidden></bdi></button>
             </div>
             <div class="question-footer">
-              <div class="outcomes" aria-label="سجّلي نتيجة المسألة">
-                <button type="button" class="outcome" id="attempted" aria-pressed="false" disabled>حاولت</button>
-                <button type="button" class="outcome" id="solved" aria-pressed="false" disabled><svg aria-hidden="true"><use href="#i-check"/></svg> حلّيتها</button>
+              <div class="outcomes journey" role="group" aria-label="خطوات الحل">
+                <button type="button" class="outcome" id="understood" aria-pressed="false"><span class="checkpoint">1</span><span data-english="Understood">فهمت المطلوب</span></button>
+                <span class="connector" aria-hidden="true"></span>
+                <button type="button" class="outcome" id="attempted" aria-pressed="false" disabled><span class="checkpoint">2</span><span data-english="Tried an idea">جرّبت فكرة</span></button>
+                <span class="connector" aria-hidden="true"></span>
+                <button type="button" class="outcome" id="solved" aria-pressed="false" disabled><span class="checkpoint">3</span><span data-english="Solved">حلّيتها</span></button>
               </div>
-              <button type="button" class="button ghost" id="easier" disabled><svg><use href="#i-swap"/></svg><span>مسألة أسهل</span></button>
+              <div class="coach-row">
+                <span id="cue" role="status"></span>
+                <button type="button" class="coach-link" id="coach" aria-haspopup="dialog"></button>
+              </div>
+              <div class="foot-row"><span class="feed-status" id="feed-status" role="status"></span>
+              <button type="button" class="button ghost" id="easier" disabled><svg aria-hidden="true"><use href="#i-swap"/></svg><span>مسألة أسهل</span></button></div>
             </div>
-            <span class="feed-status" id="feed-status" role="status">جارٍ الاتصال بـ <bdi>Codeforces</bdi></span>
             <span class="account-problem-state" id="account-problem-state" hidden></span>
           </div>
         </article>
@@ -97,6 +106,13 @@
           <p class="progress-summary"><strong id="weekly-count" dir="ltr">0</strong> من 7 أيام تدريب</p>
           <div class="week" id="week" aria-label="نشاط آخر سبعة أيام"></div>
           <progress class="progress" id="weekly-progress" aria-label="أيام التدريب من أصل سبعة" value="0" max="7"></progress>
+          <div class="milestone">
+            <div class="milestone-head">
+              <select id="goal-choice"></select>
+              <div id="goal-dots" aria-hidden="true"></div>
+            </div>
+            <p id="goal-copy" role="status"></p>
+          </div>
           <div class="stats">
             <div><strong id="total-solved" dir="ltr">0</strong><span>مسائل محلولة</span></div>
             <div><strong id="total-attempted" dir="ltr">0</strong><span>محاولات قيد الحل</span></div>
@@ -125,7 +141,7 @@
           <label for="account-input" id="account-label">اسم المستخدم أو رابط الحساب</label>
           <div class="account-entry">
             <input type="text" name="account" id="account-input" dir="auto" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="account-note account-status" required>
-            <button class="button primary" id="account-connect" type="submit">اربطي الحساب</button>
+            <button class="button primary" id="account-connect" type="submit">ربط الحساب</button>
           </div>
           <p class="account-note" id="account-note">بنقرأ تقدّمك العام من Codeforces بدون كلمة سر.</p>
         </form>
@@ -133,8 +149,8 @@
           <div class="account-profile-bar">
             <a class="account-profile" id="account-profile" dir="ltr" target="_blank" rel="noopener noreferrer"></a>
             <div class="account-actions">
-              <button class="button secondary" id="account-sync" type="button"><svg aria-hidden="true"><use href="#i-refresh"/></svg> حدّثي التقدّم</button>
-              <button class="button ghost" id="account-disconnect" type="button">افصلي الحساب</button>
+              <button class="button secondary" id="account-sync" type="button"><svg aria-hidden="true"><use href="#i-refresh"/></svg> تحديث التقدّم</button>
+              <button class="button ghost" id="account-disconnect" type="button">فصل الحساب</button>
             </div>
           </div>
           <dl class="account-metrics">
@@ -155,13 +171,33 @@
 
     <section class="section" id="history" aria-labelledby="history-heading">
       <div class="section-head"><div><h2 id="history-heading">سجل التدريب</h2></div></div>
-      <div class="panel history-panel" id="history-list"><p class="empty-history">بتظهر هون المسائل اللي سجلتِ محاولتها أو حلّها.</p></div>
-      <button class="button secondary history-more" id="history-more" type="button" aria-controls="history-list" hidden>اعرضي المزيد</button>
+      <div class="panel history-panel" id="history-list"><p class="empty-history">بتظهر هون المسائل اللي جرّبت حلّها.</p></div>
+      <button class="button secondary history-more" id="history-more" type="button" aria-controls="history-list" hidden>عرض المزيد</button>
     </section>
 
     <footer class="site-footer"><span>التقدّم محفوظ على هذا المتصفّح</span><span>المسائل والتقييمات من <a href="https://codeforces.com/problemset" target="_blank" rel="noopener noreferrer"><bdi>Codeforces</bdi></a></span></footer>
   </main>
 
+  <dialog class="dialog" id="coach-dialog" aria-labelledby="coach-title">
+    <div class="dialog-head"><h2 id="coach-title"></h2><button class="icon-button" type="button" data-close="coach-dialog" aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div class="choices" id="topics">
+      <button type="button" data-english="The statement">فهم السؤال</button>
+      <button type="button" data-english="An approach">فكرة الحل</button>
+      <button type="button" data-english="Testing">اختبار الكود</button>
+    </div>
+    <p id="prompt" aria-live="polite"></p>
+    <label for="idea" id="idea-label"></label>
+    <textarea dir="auto" rows="3" maxlength="800" id="idea"></textarea>
+    <p class="field-note" id="save-note" role="status"></p>
+    <div class="dialog-actions">
+      <button class="button primary" id="practice-five" type="button" data-english="Try for 5 minutes">تجربة ٥ دقائق</button>
+      <button class="button secondary" type="button" data-close="coach-dialog" data-english="Done">تمّ</button>
+    </div>
+  </dialog>
+  <dialog class="dialog" id="day-dialog" aria-labelledby="day-title">
+    <div class="dialog-head"><h2 id="day-title"></h2><button type="button" class="icon-button" data-close="day-dialog" aria-label="إغلاق"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div id="day-list"></div>
+  </dialog>
   <dialog class="dialog" id="settings-dialog" aria-labelledby="settings-heading">
     <form id="settings-form">
       <div class="dialog-head"><h2 id="settings-heading">إعدادات التدريب</h2><button class="icon-button" type="button" data-close="settings-dialog" aria-label="إغلاق الإعدادات"><svg><use href="#i-close"/></svg></button></div>
@@ -169,17 +205,17 @@
       <select name="base" id="base-rating"><option value="900">800–1000</option><option value="1000">900–1100</option><option value="1100">1000–1200</option><option value="1200">1100–1300</option><option value="1300">1200–1400</option></select>
       <label for="minutes">مدة الجلسة</label>
       <select name="minutes" id="minutes"><option value="10">10 دقائق</option><option value="15">15 دقيقة</option><option value="20">20 دقيقة</option><option value="25">25 دقيقة</option><option value="30">30 دقيقة</option></select>
-      <label for="event-date">موعد المسابقة إذا عرفتي اليوم</label>
+      <label for="event-date">موعد المسابقة إن كان اليوم محدّدًا</label>
       <input type="date" id="event-date" name="event" min="2027-04-01" max="2027-04-30" dir="ltr" aria-describedby="event-note">
-      <p class="field-note" id="event-note">اتركيه فارغًا إذا كان الموعد خلال أبريل فقط.</p>
-      <button class="button primary" type="submit">احفظي الإعدادات</button>
+      <p class="field-note" id="event-note">يمكن ترك التاريخ فارغًا لحين تحديد الموعد.</p>
+      <button class="button primary" type="submit">حفظ الإعدادات</button>
     </form>
   </dialog>
   <dialog class="dialog timer-dialog" id="timer-dialog" aria-labelledby="timer-heading">
     <div class="dialog-head"><h2 id="timer-heading">جلسة التركيز</h2><button class="icon-button" type="button" data-close="timer-dialog" aria-label="إغلاق المؤقّت"><svg><use href="#i-close"/></svg></button></div>
-    <p id="timer-note">جرّبي الفكرة، وبآخر الجلسة سجّلي وين وصلتي.</p>
+    <p id="timer-note">المؤقّت بيضل شغّال بعد إغلاق هالنافذة.</p>
     <div class="timer-display" id="timer-display" dir="ltr" role="timer" aria-label="الوقت المتبقي">25:00</div>
-    <div class="dialog-actions"><button class="button primary" id="timer-toggle" type="button"><svg><use href="#i-play"/></svg><span>ابدئي</span></button><button class="button secondary" id="timer-reset" type="button">إعادة الضبط</button></div>
+    <div class="dialog-actions"><button class="button primary" id="timer-toggle" type="button"><svg><use href="#i-play"/></svg><span>بدء</span></button><button class="button secondary" id="timer-reset" type="button">إعادة الضبط</button></div>
   </dialog>
   <div class="toast" id="toast" role="status" hidden></div>
 </body>
