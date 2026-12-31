@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f7fa">
+  <meta name="theme-color" content="#f4f7f5">
   <meta name="description" content="مسألة Codeforces يوميًا ضمن خطة تدريب متدرجة لمسابقة PCPC في أبريل 2027.">
   <title>PS – Problem Solving | تدريب PCPC</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+CiAgPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTMiIGZpbGw9IiM4NWNlZDEiLz4KICA8cGF0aCBkPSJNMTUgMTVoN2E1IDUgMCAwIDEgNSA1djFNMTUgMzNoN2E1IDUgMCAwIDAgNS01di0xIiBmaWxsPSJub25lIiBzdHJva2U9IiMyNDU2NWMiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIxNCIgY3k9IjE1IiByPSIyLjciIGZpbGw9IiMyNDU2NWMiLz4KICA8Y2lyY2xlIGN4PSIxNCIgY3k9IjMzIiByPSIyLjciIGZpbGw9IiMyNDU2NWMiLz4KICA8Y2lyY2xlIGN4PSIzMCIgY3k9IjI0IiByPSIxMCIgZmlsbD0iI2YzZmJmYiIvPgogIDxwYXRoIGQ9Im0yNiAyNCAyLjYgMi42TDM0IDIxIiBmaWxsPSJub25lIiBzdHJva2U9IiMxOTNmNDUiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+Cg==" type="image/svg+xml">
@@ -26,21 +26,20 @@
 
 :root {
   color-scheme: light;
-  --page: #f7f7fa;
-  --paper: #fefeff;
-  --ink: #2b2939;
-  --muted: #5c576d;
-  --line: #e2dfe9;
-  --control-line: #91879e;
-  --quiet: #f4f2f8;
-  --feature: #eee8f7;
-  --feature-light: #faf7ff;
-  --feature-line: #d9cde7;
-  --accent: #5e4878;
-  --accent-hover: #4d3967;
+  --page: #f4f7f5;
+  --paper: #ffffff;
+  --ink: #172f32;
+  --muted: #506769;
+  --line: #d7e3de;
+  --control-line: #75928b;
+  --quiet: #eef4f0;
+  --feature: #e8f2ec;
+  --feature-line: #cbded3;
+  --accent: #14544e;
+  --accent-hover: #0c403b;
   --accent-ink: #fff;
-  --accent-soft: #e7def3;
-  --focus: #716093;
+  --accent-soft: #dceee5;
+  --focus: #176d64;
   --aqua: #85ced1;
   --aqua-soft: #e2f1f1;
   --aqua-ink: #24565c;
@@ -48,28 +47,27 @@
   --attempt-fill: #f8eddc;
   --attempt-ink: #6d4d24;
   --attempt-line: #a18156;
-  --shadow: 0 12px 34px #3025410b;
+  --shadow: 0 8px 24px #173a3210;
   --latin: 'Manrope', 'Segoe UI', sans-serif;
   font-family: 'Readex Pro', 'Manrope', Tahoma, 'Segoe UI', sans-serif;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --page: #1b1a24;
-  --paper: #252330;
-  --ink: #f4effa;
-  --muted: #c1b8cf;
-  --line: #433c50;
-  --control-line: #897d9a;
-  --quiet: #302b3e;
-  --feature: #302a41;
-  --feature-light: #3b334c;
-  --feature-line: #534662;
-  --accent: #e0cdf3;
-  --accent-hover: #ebdbfa;
-  --accent-ink: #302340;
-  --accent-soft: #473958;
-  --focus: #dfcbf3;
+  --page: #122021;
+  --paper: #192a2b;
+  --ink: #edf7f2;
+  --muted: #adc5bd;
+  --line: #37514c;
+  --control-line: #718f85;
+  --quiet: #223635;
+  --feature: #203631;
+  --feature-line: #3d5b51;
+  --accent: #9ed8cb;
+  --accent-hover: #bbe9df;
+  --accent-ink: #143b34;
+  --accent-soft: #2e4a42;
+  --focus: #94d5c8;
   --aqua-soft: #284447;
   --aqua-ink: #b6e2e3;
   --aqua-line: #739fa3;
@@ -80,7 +78,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-block-start: 76px; }
 html[lang='en'] { font-family: var(--latin); }
 body { margin: 0; background: var(--page); color: var(--ink); line-height: 1.65; }
 h1, h2, h3, p, dl, dd { margin: 0; }
@@ -88,7 +86,7 @@ a { color: inherit; text-decoration: none; }
 button, select, input { font: inherit; }
 button { color: inherit; cursor: pointer; }
 button:disabled { cursor: default; opacity: .53; }
-button, a { -webkit-tap-highlight-color: transparent; }
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 [hidden] { display: none !important; }
 svg {
@@ -210,25 +208,28 @@ html[lang='en'] .navigation { direction: ltr; }
 .theme-sun, [data-theme='dark'] .theme-moon { display: none; }
 [data-theme='dark'] .theme-sun { display: block; }
 
-.today-workspace, .section { scroll-margin-top: 110px; }
-.today-workspace { margin-block-start: 41px; }
+.today-workspace, .section { scroll-margin-block-start: 30px; }
+.today-workspace { margin-block-start: 34px; }
 .daily-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px 20px;
-  margin-block-end: 17px;
+  padding: 15px var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: var(--quiet);
 }
 .daily-heading h1 {
-  font-size: clamp(2rem, 3.5vw, 3.2rem);
-  font-weight: 550;
+  color: var(--accent);
+  font-size: 1.1rem;
+  font-weight: 600;
   line-height: 1.23;
 }
 html[lang='en'] .daily-heading h1 { font-weight: 720; letter-spacing: -.045em; }
-.training-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 14px; }
 .today-date, .goal { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 .today-date { color: var(--muted); font-size: .86rem; }
 .goal {
+  align-self: flex-start;
   min-height: 35px;
   padding: 5px 10px;
   border: 1px solid var(--line);
@@ -243,18 +244,20 @@ html[lang='en'] .daily-heading h1 { font-weight: 720; letter-spacing: -.045em; }
 .goal bdi { color: var(--aqua-ink); font: 800 .84rem var(--latin); }
 .goal-separator { width: 1px; height: 12px; background: var(--line); }
 
-.dashboard { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(320px, 1fr); gap: 17px; }
+.dashboard { display: grid; grid-template-columns: minmax(0, 2.08fr) minmax(305px, 1fr); gap: 18px; }
 .daily-panel {
   --gutter: 27px;
   display: flex;
   min-width: 0;
-  min-height: 329px;
-  border: 1px solid var(--feature-line);
-  border-radius: 26px;
-  background: radial-gradient(ellipse at 85% 1%, var(--feature-light), transparent 77%), var(--feature);
+  min-height: 355px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
 }
-.daily-content { display: flex; flex: 1; min-width: 0; padding-block-end: 19px; flex-direction: column; }
-.question { flex: 1; padding: 24px var(--gutter) 18px; }
+.daily-content { display: flex; flex: 1; min-width: 0; padding-block-end: 18px; flex-direction: column; }
+.daily-heading { border-start-start-radius: 17px; border-start-end-radius: 17px; }
+.question { flex: 1; padding: 26px var(--gutter) 20px; }
 .question-meta { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .rating {
   display: inline-flex;
@@ -275,6 +278,7 @@ html[lang='en'] .daily-heading h1 { font-weight: 720; letter-spacing: -.045em; }
   font-size: clamp(1.62rem, 3.55vw, 3.15rem);
   font-weight: 560;
   line-height: 1.1;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 .question h2[lang='en'] { font-family: var(--latin); font-weight: 760; text-align: right; letter-spacing: -.047em; }
@@ -288,7 +292,7 @@ html[lang='en'] .question h2 { text-align: left; }
   color: var(--muted);
   font: 650 .77rem/1.25 var(--latin);
 }
-.question .tag { border-color: var(--feature-line); background: var(--paper); }
+.question .tag { border-color: var(--line); background: var(--quiet); }
 
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 3px var(--gutter) 0; }
 .button {
@@ -351,8 +355,8 @@ html[lang='en'] .question h2 { text-align: left; }
   min-width: 0;
   padding: 22px 20px 15px;
   border: 1px solid var(--line);
-  border-radius: 22px;
-  background: var(--paper);
+  border-radius: 16px;
+  background: var(--feature);
 }
 .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 7px; }
 .panel-head h2 { font-size: 1.24rem; line-height: 1.3; font-weight: 590; }
@@ -391,7 +395,7 @@ html[lang='en'] .question h2 { text-align: left; }
 .progress::-webkit-progress-value { background: var(--aqua-line); border-radius: 999px; }
 .progress::-moz-progress-bar { background: var(--aqua-line); border-radius: 999px; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-block-start: auto; }
-.stats div { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border-radius: 12px; background: var(--quiet); }
+.stats div { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border-block-start: 1px solid var(--feature-line); }
 .stats strong { align-self: flex-start; color: var(--ink); font: 800 1.37rem/1.05 var(--latin); }
 .stats span { color: var(--muted); font-size: .75rem; }
 .account-shortcut {
@@ -421,7 +425,7 @@ html[lang='en'] .section-head h2 { font-weight: 760; letter-spacing: -.035em; }
   border-radius: 15px;
   background: var(--paper);
 }
-.stage[aria-current='step'] { background: var(--feature); border-color: var(--feature-line); box-shadow: inset 0 -3px var(--aqua-line); }
+.stage[aria-current='step'] { background: var(--feature); border-color: var(--aqua-line); box-shadow: inset 0 3px var(--aqua-line); }
 .stage-sequence { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: var(--accent); font-size: .72rem; font-weight: 560; }
 .stage-status { padding: 1px 5px; border-radius: 5px; color: var(--aqua-ink); background: var(--aqua-soft); white-space: nowrap; }
 .stage h3 { margin: 5px 0 2px; font-size: .92rem; line-height: 1.45; font-weight: 560; }
@@ -487,6 +491,7 @@ html[lang='en'] .history-problem { text-align: left; }
   width: min(430px, calc(100% - 28px));
   max-height: calc(100% - 28px);
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 22px;
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -494,7 +499,7 @@ html[lang='en'] .history-problem { text-align: left; }
   color: var(--ink);
   box-shadow: 0 24px 76px #1c162c42;
 }
-.dialog::backdrop { background: #221b37a1; }
+.dialog::backdrop { background: #122b2ba1; }
 .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .dialog h2 { font-size: 1.28rem; line-height: 1.35; font-weight: 590; }
 .icon-button {
@@ -546,6 +551,7 @@ html[lang='en'] .history-problem { text-align: left; }
   .progress-panel { padding: 16px 16px 12px; }
 }
 @media (max-width: 560px) {
+  html { scroll-padding-block-start: 103px; }
   .shell, .site-header { width: calc(100% - 24px); }
   .site-header { top: 7px; margin-top: 7px; }
   .header-content {
@@ -558,26 +564,27 @@ html[lang='en'] .history-problem { text-align: left; }
   .brand { padding-left: 9px; font-size: 1.13rem; }
   .brand-mark { width: 32px; height: 32px; border-radius: 11px; }
   .header-controls { gap: 2px; padding-right: 7px; }
-  .header-utility { min-width: 34px; min-height: 39px; }
+  .header-utility { min-width: 44px; min-height: 44px; }
   .header-utility svg { width: 17px; height: 17px; }
   .navigation { gap: clamp(8px, 4vw, 24px); }
-  .nav-link { min-height: 39px; padding-inline: 4px; font-size: .83rem; }
+  .nav-link { min-height: 44px; padding-inline: 5px; font-size: .83rem; }
   .nav-link.is-current::after { inset-inline: 4px; }
-  .today-workspace, .section { scroll-margin-top: 100px; }
+  .today-workspace, .section { scroll-margin-block-start: 12px; }
   .today-workspace { margin-block-start: 22px; }
-  .daily-heading { flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
-  .daily-heading h1 { font-size: clamp(1.8rem, 7.8vw, 2.45rem); }
-  .training-meta { gap: 6px 9px; }
+  .daily-heading { gap: 6px 10px; padding-block: 10px; }
+  .daily-heading h1 { font-size: 1rem; }
   .today-date, .goal { font-size: .75rem; }
-  .goal { min-height: 30px; padding-block: 3px; }
+  .goal { min-height: 44px; padding-block: 5px; }
   .goal bdi { font-size: .77rem; }
-  .daily-panel { --gutter: 13px; border-radius: 21px; }
+  .daily-panel { --gutter: 14px; }
   .daily-content { padding-block-end: 11px; }
   .question { padding-block: 15px 13px; }
   .question h2 { font-size: clamp(1.55rem, 7.8vw, 2.35rem); }
   .question-footer { margin-top: 11px; }
   .button { padding-inline: 9px; font-size: .82rem; }
-  .outcome { padding-inline: 6px; font-size: .81rem; }
+  .outcome { min-height: 44px; padding-inline: 7px; font-size: .81rem; }
+  .account-entry input { font-size: 1rem; }
+  .dialog input, .dialog select { font-size: 1rem; }
   .progress-panel { border-radius: 18px; }
   .section { margin-top: 27px; }
   .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -591,6 +598,7 @@ html[lang='en'] .history-problem { text-align: left; }
 @media (max-width: 360px) {
   .shell, .site-header { width: calc(100% - 18px); }
   .daily-panel { --gutter: 10px; }
+  .actions { align-items: stretch; flex-direction: column; }
   .progress-panel { padding-inline: 11px; }
   .week { gap: 3px; }
   .week-day > span { font-size: .59rem; }
@@ -835,20 +843,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   <main class="shell" id="main-content">
     <section class="today-workspace" id="today" aria-labelledby="daily-heading">
-      <div class="daily-heading">
-        <h1 id="daily-heading">مسألة اليوم</h1>
-        <div class="training-meta">
-          <div class="today-date"><svg><use href="#i-calendar"/></svg><time id="today-date"></time></div>
-          <button class="goal" id="open-settings" type="button" aria-haspopup="dialog" aria-label="إعدادات التدريب وموعد PCPC">
-            <svg><use href="#i-flag"/></svg>
-            <span><bdi>PCPC</bdi><span class="goal-separator"></span><span id="goal-date">أبريل 2027</span></span>
-          </button>
-        </div>
-      </div>
-
       <div class="dashboard">
         <article class="daily-panel" aria-labelledby="problem-name">
           <div class="daily-content">
+            <div class="daily-heading">
+              <h1 id="daily-heading">مسألة اليوم</h1>
+              <div class="today-date"><svg aria-hidden="true"><use href="#i-calendar"/></svg><time id="today-date"></time></div>
+            </div>
             <div class="question" id="question" aria-busy="true">
               <div class="question-meta">
                 <span class="rating" id="problem-rating" hidden><svg><use href="#i-chart"/></svg><bdi></bdi></span>
@@ -858,13 +859,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               <div class="tags" id="problem-tags"></div>
             </div>
             <div class="actions">
-              <a class="button primary" id="problem-link" target="_blank" rel="noopener noreferrer" hidden><svg><use href="#i-code"/></svg> افتحي على <bdi>Codeforces</bdi></a>
-              <button type="button" class="button secondary" id="open-timer" aria-haspopup="dialog"><svg><use href="#i-clock"/></svg> مؤقّت <bdi id="timer-duration">25</bdi> د</button>
+              <a class="button primary" id="problem-link" target="_blank" rel="noopener noreferrer" hidden><svg aria-hidden="true"><use href="#i-code"/></svg> افتحي على <bdi translate="no">Codeforces</bdi></a>
+              <button type="button" class="button secondary" id="open-timer" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-clock"/></svg> مؤقّت <bdi id="timer-duration">25</bdi> د</button>
             </div>
             <div class="question-footer">
               <div class="outcomes" aria-label="سجّلي نتيجة المسألة">
                 <button type="button" class="outcome" id="attempted" aria-pressed="false" disabled>حاولت</button>
-                <button type="button" class="outcome" id="solved" aria-pressed="false" disabled><svg><use href="#i-check"/></svg> حلّيتها</button>
+                <button type="button" class="outcome" id="solved" aria-pressed="false" disabled><svg aria-hidden="true"><use href="#i-check"/></svg> حلّيتها</button>
               </div>
               <button type="button" class="button ghost" id="easier" disabled><svg><use href="#i-swap"/></svg><span>مسألة أسهل</span></button>
             </div>
@@ -886,6 +887,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <div><strong id="total-attempted" dir="ltr">0</strong><span>محاولات قيد الحل</span></div>
           </div>
           <a class="account-shortcut" id="account-shortcut" href="#account"><svg aria-hidden="true"><use href="#i-link"/></svg> ربط حساب Codeforces</a>
+          <button class="goal" id="open-settings" type="button" aria-haspopup="dialog" aria-label="إعدادات التدريب وموعد PCPC">
+            <svg aria-hidden="true"><use href="#i-flag"/></svg>
+            <span><bdi>PCPC</bdi><span class="goal-separator"></span><span id="goal-date">أبريل 2027</span></span>
+          </button>
         </article>
       </div>
     </section>

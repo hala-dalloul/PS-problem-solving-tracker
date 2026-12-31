@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f7fa">
+  <meta name="theme-color" content="#f4f7f5">
   <meta name="description" content="مسألة Codeforces يوميًا ضمن خطة تدريب متدرجة لمسابقة PCPC في أبريل 2027.">
   <title>PS – Problem Solving | تدريب PCPC</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -58,20 +58,13 @@
 
   <main class="shell" id="main-content">
     <section class="today-workspace" id="today" aria-labelledby="daily-heading">
-      <div class="daily-heading">
-        <h1 id="daily-heading">مسألة اليوم</h1>
-        <div class="training-meta">
-          <div class="today-date"><svg><use href="#i-calendar"/></svg><time id="today-date"></time></div>
-          <button class="goal" id="open-settings" type="button" aria-haspopup="dialog" aria-label="إعدادات التدريب وموعد PCPC">
-            <svg><use href="#i-flag"/></svg>
-            <span><bdi>PCPC</bdi><span class="goal-separator"></span><span id="goal-date">أبريل 2027</span></span>
-          </button>
-        </div>
-      </div>
-
       <div class="dashboard">
         <article class="daily-panel" aria-labelledby="problem-name">
           <div class="daily-content">
+            <div class="daily-heading">
+              <h1 id="daily-heading">مسألة اليوم</h1>
+              <div class="today-date"><svg aria-hidden="true"><use href="#i-calendar"/></svg><time id="today-date"></time></div>
+            </div>
             <div class="question" id="question" aria-busy="true">
               <div class="question-meta">
                 <span class="rating" id="problem-rating" hidden><svg><use href="#i-chart"/></svg><bdi></bdi></span>
@@ -81,13 +74,13 @@
               <div class="tags" id="problem-tags"></div>
             </div>
             <div class="actions">
-              <a class="button primary" id="problem-link" target="_blank" rel="noopener noreferrer" hidden><svg><use href="#i-code"/></svg> افتحي على <bdi>Codeforces</bdi></a>
-              <button type="button" class="button secondary" id="open-timer" aria-haspopup="dialog"><svg><use href="#i-clock"/></svg> مؤقّت <bdi id="timer-duration">25</bdi> د</button>
+              <a class="button primary" id="problem-link" target="_blank" rel="noopener noreferrer" hidden><svg aria-hidden="true"><use href="#i-code"/></svg> افتحي على <bdi translate="no">Codeforces</bdi></a>
+              <button type="button" class="button secondary" id="open-timer" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-clock"/></svg> مؤقّت <bdi id="timer-duration">25</bdi> د</button>
             </div>
             <div class="question-footer">
               <div class="outcomes" aria-label="سجّلي نتيجة المسألة">
                 <button type="button" class="outcome" id="attempted" aria-pressed="false" disabled>حاولت</button>
-                <button type="button" class="outcome" id="solved" aria-pressed="false" disabled><svg><use href="#i-check"/></svg> حلّيتها</button>
+                <button type="button" class="outcome" id="solved" aria-pressed="false" disabled><svg aria-hidden="true"><use href="#i-check"/></svg> حلّيتها</button>
               </div>
               <button type="button" class="button ghost" id="easier" disabled><svg><use href="#i-swap"/></svg><span>مسألة أسهل</span></button>
             </div>
@@ -109,6 +102,10 @@
             <div><strong id="total-attempted" dir="ltr">0</strong><span>محاولات قيد الحل</span></div>
           </div>
           <a class="account-shortcut" id="account-shortcut" href="#account"><svg aria-hidden="true"><use href="#i-link"/></svg> ربط حساب Codeforces</a>
+          <button class="goal" id="open-settings" type="button" aria-haspopup="dialog" aria-label="إعدادات التدريب وموعد PCPC">
+            <svg aria-hidden="true"><use href="#i-flag"/></svg>
+            <span><bdi>PCPC</bdi><span class="goal-separator"></span><span id="goal-date">أبريل 2027</span></span>
+          </button>
         </article>
       </div>
     </section>
